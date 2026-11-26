@@ -1,0 +1,9 @@
+flask>=3.0
+python-dotenv>=1.0
+pandas>=2.0
+openpyxl>=3.1
+anthropic>=0.40
+# Optional: enables one-click PDF export. On Windows it installs but may fail to
+# load at runtime (needs GTK); the app then falls back to browser print automatically.
+weasyprint>=60
+pytest>=7.0

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submit an idea · Idea Management Hub</title>
+<style>
+:root{
+  --navy:#0F172A; --green:#0F766E; --neutral:#E9EEED; --blue:#2563EB;
+  --lav:#7C3AED; --gray:#64748B; --err:#D95554;
+  --bg:#FFFFFF; --card:#FFFFFF; --line:#E2E8F0; --ink:#0F172A; --muted:#64748B;
+  --shadow-card:0px 4px 8px -2px #0F172A08,0px 2px 3px 0px #0F172A08,0px .75px .75px 0px #0F172A0a,0px 0px 0px 1px #0F172A0a;
+  --grad-accent:linear-gradient(90deg,#0F766E 0%,#2563EB 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#F6F9F8;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.shell{max-width:760px;margin:0 auto;padding:0 24px}
+
+header{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(115deg,#0B1220 0%,#0F172A 40%,#134E4A 80%,#0F766E 100%);
+  border-radius:24px 0 24px 0}
+header .cluster{position:absolute;right:28px;bottom:22px;width:64px;height:64px;pointer-events:none;opacity:.9}
+@media(max-width:900px){header .cluster{display:none}}
+header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--grad-accent)}
+.topbar{display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:0 auto;padding:20px 24px 0}
+.topbar img{height:26px;display:block}
+.back{color:rgba(255,255,255,.85);font-size:12.5px;text-decoration:none}
+.back:hover{color:#fff}
+.hero{max-width:760px;margin:0 auto;padding:20px 24px 26px}
+.hero .eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#5EEAD4;font-weight:500;margin-bottom:8px}
+.hero h1{font-size:26px;font-weight:500;color:#fff;letter-spacing:-.01em}
+.hero p{color:rgba(255,255,255,.75);font-size:13.5px;margin-top:6px;max-width:520px}
+
+.card{background:var(--card);border-radius:20px 0 20px 0;box-shadow:var(--shadow-card);padding:22px;margin:22px 0}
+.field-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.field{flex:1;min-width:180px}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px}
+.field input{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px 0 10px 0;padding:10px 12px}
+.field input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.startbtn{background:var(--green);color:#fff;border:none;border-radius:12px 0 12px 0;padding:11px 22px;font:inherit;font-size:14px;cursor:pointer;transition:opacity .15s}
+.startbtn:hover{opacity:.92}
+.startbtn:disabled{opacity:.5;cursor:default}
+
+#chatCard{display:none}
+.msglist{display:flex;flex-direction:column;gap:12px;max-height:52vh;overflow-y:auto;padding:4px 2px 8px}
+.msg{max-width:82%;padding:10px 14px;font-size:14px;line-height:1.5;border-radius:14px 0 14px 0}
+.msg.ai{background:#F6F9F8;color:var(--ink);align-self:flex-start}
+.msg.user{background:var(--navy);color:#fff;align-self:flex-end;border-radius:14px 0 14px 0}
+.typing{align-self:flex-start;color:var(--muted);font-size:13px;font-style:italic;padding:2px 14px}
+.inputrow{display:flex;gap:10px;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.inputrow input{flex:1;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:12px 0 12px 0;padding:11px 14px}
+.inputrow input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.sendbtn{background:var(--navy);color:#fff;border:none;border-radius:12px 0 12px 0;padding:0 20px;font:inherit;font-size:14px;cursor:pointer}
+.sendbtn:disabled{opacity:.5;cursor:default}
+
+#reviewCard{display:none}
+.rlabel{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gray);font-weight:600;margin:14px 0 4px}
+.rlabel:first-child{margin-top:0}
+.rval{font-size:14px;color:#22343d;background:#F6F9F8;border-radius:10px 0 10px 0;padding:9px 12px}
+.submitbtn{background:var(--green);color:#fff;border:none;border-radius:12px 0 12px 0;padding:12px 24px;font:inherit;font-size:14.5px;cursor:pointer;margin-top:18px;transition:opacity .15s}
+.submitbtn:hover{opacity:.92}
+.submitbtn:disabled{opacity:.5;cursor:default}
+.editnote{font-size:12px;color:var(--muted);margin-top:6px}
+
+#doneCard{display:none;text-align:center}
+#doneCard .big{font-size:20px;font-weight:500;color:var(--navy);margin-bottom:6px}
+.scoreline{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:14px 0}
+.scoreline .v{font-size:38px;font-weight:600;color:var(--green)}
+.scoreline .of{font-size:14px;color:var(--muted)}
+.linkbtn{display:inline-block;background:var(--navy);color:#fff;border-radius:12px 0 12px 0;padding:11px 22px;
+  font-size:14px;text-decoration:none;margin-top:8px}
+.linkbtn:hover{opacity:.9}
+.errbox{display:none;background:#fbeceb;border:1px solid #f0c4c2;color:#a8302f;border-radius:12px 0 12px 0;
+  padding:10px 14px;font-size:13px;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div style="font-weight:800;font-size:17px">Meridian Digital</div>
+    <a class="back" href="/">&larr; Back to registry</a>
+  </div>
+  <div class="hero">
+    <div class="eyebrow">Idea Management Hub</div>
+    <h1>Submit &amp; refine your idea</h1>
+    <p>Tell us the rough shape of your idea. We'll ask a few questions to sharpen it, then submit it for you.</p>
+  </div>
+  
+</header>
+
+<div class="shell">
+  <div class="card" id="startCard">
+    <div class="field-row">
+      <div class="field"><label for="fName">Your name</label><input id="fName" placeholder="e.g. Sam Haddad"></div>
+      <div class="field"><label for="fDept">Department</label><input id="fDept" placeholder="e.g. Operations"></div>
+    </div>
+    <button class="startbtn" id="startBtn" onclick="startInterview()">Start</button>
+  </div>
+
+  <div class="card" id="chatCard">
+    <div class="msglist" id="msgList"></div>
+    <div class="inputrow">
+      <input id="userInput" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')sendTurn()">
+      <button class="sendbtn" id="sendBtn" onclick="sendTurn()">Send</button>
+    </div>
+    <div class="errbox" id="chatErr"></div>
+  </div>
+
+  <div class="card" id="reviewCard">
+    <div style="font-size:15px;font-weight:500;color:var(--navy);margin-bottom:2px">Here's what we've got</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">Check it over, then send it to the board.</div>
+    <div id="reviewFields"></div>
+    <button class="submitbtn" id="submitBtn" onclick="submitIdea()">Submit idea</button>
+    <div class="editnote">Not right? Just refresh the page and start again — nothing is saved until you submit.</div>
+    <div class="errbox" id="submitErr"></div>
+  </div>
+
+  <div class="card" id="doneCard">
+    <div class="big">Submitted</div>
+    <div style="color:var(--muted);font-size:14px" id="doneTitle"></div>
+    <div class="scoreline"><span class="v" id="doneScore">—</span><span class="of">/ 5.00</span></div>
+    <div style="color:var(--muted);font-size:13.5px" id="doneStatus"></div>
+    <a class="linkbtn" href="/">View in registry</a>
+  </div>
+</div>
+
+<script>
+let HISTORY=[];   // API-shape conversation: [{role:'user'|'assistant', content:'...'}]
+let SUBMITTER='', SUBMITTER_DEPT='', REFINED_IDEA=null;
+
+function esc(t){const d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML}
+
+function addMsg(role,text){
+  const list=document.getElementById('msgList');
+  const div=document.createElement('div');
+  div.className='msg '+(role==='user'?'user':'ai');
+  div.innerHTML=esc(text);
+  list.appendChild(div);
+  list.scrollTop=list.scrollHeight;
+}
+
+function startInterview(){
+  SUBMITTER=document.getElementById('fName').value.trim();
+  SUBMITTER_DEPT=document.getElementById('fDept').value.trim();
+  if(!SUBMITTER||!SUBMITTER_DEPT){alert('Please enter your name and department.');return}
+  document.getElementById('startCard').style.display='none';
+  document.getElementById('chatCard').style.display='block';
+  addMsg('ai',"Hi "+SUBMITTER.split(' ')[0]+"! Tell me briefly about your idea \u2014 what's the problem, and what are you thinking of doing about it?");
+  document.getElementById('userInput').focus();
+}
+
+async function sendTurn(){
+  const inp=document.getElementById('userInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  const sendBtn=document.getElementById('sendBtn');
+  addMsg('user',text);
+  HISTORY.push({role:'user',content:text});
+  inp.value='';inp.disabled=true;sendBtn.disabled=true;
+  const list=document.getElementById('msgList');
+  const typing=document.createElement('div');
+  typing.className='typing';typing.textContent='Thinking…';typing.id='typingRow';
+  list.appendChild(typing);list.scrollTop=list.scrollHeight;
+  document.getElementById('chatErr').style.display='none';
+
+  try{
+    const r=await fetch('/api/intake-chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({history:HISTORY})});
+    const j=await r.json();
+    document.getElementById('typingRow').remove();
+    if(!j.success){
+      const e=document.getElementById('chatErr');e.textContent=j.error||'Something went wrong.';e.style.display='block';
+      inp.disabled=false;sendBtn.disabled=false;inp.focus();return;
+    }
+    if(j.done){
+      REFINED_IDEA=j.idea;
+      addMsg('ai',"Got it \u2014 I think I have enough. Take a look below.");
+      showReview();
+    }else{
+      HISTORY.push({role:'assistant',content:j.reply});
+      addMsg('ai',j.reply);
+      inp.disabled=false;sendBtn.disabled=false;inp.focus();
+    }
+  }catch(e){
+    document.getElementById('typingRow').remove();
+    const el=document.getElementById('chatErr');el.textContent='Network error: '+e.message;el.style.display='block';
+    inp.disabled=false;sendBtn.disabled=false;
+  }
+}
+
+function showReview(){
+  document.getElementById('chatCard').style.display='none';
+  const rc=document.getElementById('reviewCard');
+  rc.style.display='block';
+  const f=REFINED_IDEA;
+  const rows=[
+    ['Title',f.title],['Description',f.description],['Category',f.category],
+    ['Who it serves',f.audienceType+' ('+f.userCount+')'],['Expected benefits',f.benefits],
+    ['Timeline',f.timeFrame],['Complexity',f.complexity],['Cost range',f.cost],
+    ['Vendors needed',f.vendors],['Departments involved',f.departments],
+  ];
+  if(f.proposedSolution)rows.push(['Proposed approach',f.proposedSolution]);
+  document.getElementById('reviewFields').innerHTML=rows.map(([l,v])=>
+    `<div class="rlabel">${esc(l)}</div><div class="rval">${esc(v)}</div>`).join('');
+}
+
+async function submitIdea(){
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent='Submitting…';
+  document.getElementById('submitErr').style.display='none';
+  try{
+    const r=await fetch('/api/intake-submit',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({idea:REFINED_IDEA,submitter:SUBMITTER,submitterDept:SUBMITTER_DEPT})});
+    const j=await r.json();
+    if(!j.success){
+      const e=document.getElementById('submitErr');e.textContent=j.error||'Submission failed.';e.style.display='block';
+      btn.disabled=false;btn.textContent='Submit idea';return;
+    }
+    document.getElementById('reviewCard').style.display='none';
+    document.getElementById('doneCard').style.display='block';
+    document.getElementById('doneTitle').textContent=j.record.title;
+    document.getElementById('doneScore').textContent=j.record.weightedScore.toFixed(2);
+    document.getElementById('doneStatus').textContent=j.record.status;
+  }catch(e){
+    const el=document.getElementById('submitErr');el.textContent='Network error: '+e.message;el.style.display='block';
+    btn.disabled=false;btn.textContent='Submit idea';
+  }
+}
+</script>
+</body>
+</html>

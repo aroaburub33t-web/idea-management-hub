@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Digital · Idea Management Hub</title>
+<style>
+:root{
+  --navy:#0F172A; --green:#0F766E; --neutral:#E9EEED; --blue:#2563EB;
+  --lav:#7C3AED; --gray:#64748B; --err:#D95554; --warn:#E8A843;
+  --bg:#FFFFFF; --card:#FFFFFF; --line:#E2E8F0;
+  --ink:#0F172A; --muted:#64748B;
+  --cut-sm:12px 0 12px 0; --cut-md:24px 0 24px 0; --cut-lg:40px 0 40px 0;
+  --shadow-card:0px 4px 8px -2px #0F172A08,0px 2px 3px 0px #0F172A08,0px .75px .75px 0px #0F172A0a,0px 0px 0px 1px #0F172A0a;
+  --shadow-large:0 4px 12px #0F172A26,0 8px 24px #0F172A1a;
+  --grad-accent:linear-gradient(90deg,#0F766E 0%,#2563EB 100%);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.shell{max-width:1180px;margin:0 auto;padding:0 28px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ---- dark hero header  ---- */
+header{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(115deg,#0B1220 0%,#0F172A 40%,#134E4A 80%,#0F766E 100%);
+  border-radius:24px 0 24px 0}
+header::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(520px 340px at 82% 30%, rgba(38,170,225,.14), transparent 72%);
+  animation:glowdrift 20s ease-in-out infinite alternate}
+@keyframes glowdrift{to{background-position:40px -20px}}
+header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--grad-accent)}
+.topbar,.hero{position:relative;z-index:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;max-width:1180px;margin:0 auto;padding:20px 28px 0}
+.hdr-logo{height:30px;display:block}
+.dept{font-size:12px;letter-spacing:.03em;color:rgba(255,255,255,.85);font-weight:500;text-align:right}
+.hero{max-width:1180px;margin:0 auto;padding:26px 28px 34px;position:relative}
+.hero .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#5EEAD4;font-weight:500;margin-bottom:10px}
+.hero h1{font-size:38px;font-weight:600;letter-spacing:-.01em;line-height:1.15;width:fit-content;
+  background:linear-gradient(95deg,#7FE7FF 0%,#FFFFFF 42%,#FFFFFF 62%,#C9B6FF 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hero p{color:rgba(255,255,255,.72);font-size:15px;margin-top:10px;max-width:620px}
+.hero .rules{display:none}
+.hero .cluster{position:absolute;right:28px;top:6px;width:86px;height:84px;pointer-events:none;opacity:.9;z-index:0}
+.hero .cluster-2{position:absolute;right:124px;top:78px;width:46px;height:46px;pointer-events:none;opacity:.55;z-index:0}
+@media(max-width:900px){.hero .cluster,.hero .cluster-2{display:none}}
+
+/* ---- upload bar ---- */
+.bar{display:flex;flex-direction:column;gap:0;margin:26px 0 26px;background:var(--card);border:none;border-radius:var(--cut-lg);padding:0;box-shadow:var(--shadow-card);overflow:hidden}
+.bar-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:18px 24px}
+.bar-row~.bar-row{border-top:1px solid var(--line);background:#F6F9F8}
+.bar .lbl{font-weight:500;font-size:15px;color:var(--navy)}
+.bar .sub{font-size:12.5px;color:var(--muted)}
+.filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:8px;background:var(--green);color:#fff;font:inherit;font-weight:400;font-size:14px;border:none;border-radius:var(--cut-sm);padding:11px 22px;cursor:pointer;transition:opacity .15s cubic-bezier(.4,0,.2,1)}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.filebtn:hover{opacity:1;background:var(--grad-accent)}
+.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:var(--cut-sm);padding:10px 18px;font:inherit;font-weight:400;font-size:13.5px;cursor:pointer;transition:opacity .15s}
+.ghost:hover{opacity:1;background:var(--grad-accent);color:#fff;border-color:transparent}
+.ghost.danger{color:var(--err);border-color:var(--err)}
+.ghost.danger:hover{opacity:1;background:#fbeceb}
+.spacer{flex:1}
+.fname{font-size:13px;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ghost.deep{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ghost.deep:hover{opacity:1;background:var(--grad-accent);border-color:transparent}
+.ghost.deep:disabled{opacity:.55;cursor:default}
+
+/* ---- stat cards ---- */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:26px}
+.stat{background:var(--card);border:none;border-radius:var(--cut-md);padding:20px 22px;box-shadow:var(--shadow-card);position:relative}
+.stat::before{display:none} 
+.stat .n{font-size:32px;font-weight:600;line-height:1;letter-spacing:-.02em}
+.stat .k{font-size:12px;color:var(--muted);margin-top:7px;letter-spacing:.02em}
+.stat.green .n{color:var(--green)} .stat.blue .n{color:var(--blue)}
+.stat.warn .n{color:var(--warn)} .stat.navy .n{color:var(--navy)}
+.stat.err .n{color:var(--err)}
+.stat.green::before{background:var(--green)} .stat.blue::before{background:var(--blue)}
+.stat.warn::before{background:var(--warn)} .stat.navy::before{background:var(--navy)}
+.stat.err::before{background:var(--err)}
+
+/* ---- filters ---- */
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:#fff;border:1px solid var(--line);color:var(--muted);border-radius:var(--cut-sm);padding:8px 16px;font:inherit;font-size:13px;font-weight:400;cursor:pointer;transition:opacity .15s}
+.chip:hover{opacity:1;background:var(--grad-accent);color:#fff;border-color:transparent}
+.chip.active:hover{background:var(--navy);border-color:var(--navy)}
+.chip.active{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:500}
+select.sort{margin-left:auto;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:var(--cut-sm);padding:9px 12px;background:#fff;color:var(--ink);cursor:pointer}
+
+/* ---- registry table ---- */
+.panel{background:var(--card);border:none;border-radius:var(--cut-lg);overflow:hidden;box-shadow:var(--shadow-card)}
+.panel h2{font-size:16px;font-weight:500;color:var(--navy);padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.count{background:var(--neutral);color:var(--navy);font-size:12px;font-weight:500;border-radius:var(--cut-sm);padding:3px 12px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:12px 24px;border-bottom:1px solid var(--line);background:#F6F9F8}
+td{padding:15px 24px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr.row{cursor:pointer;transition:background .12s}
+tr.row:hover{background:#F6F9F8}
+.t-title{font-weight:500;color:var(--navy)}
+.t-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.score{font-weight:600;font-size:16px}
+.pill{display:inline-block;font-size:11.5px;font-weight:500;border-radius:8px 0 8px 0;padding:4px 12px;white-space:nowrap}
+.pill.s1{background:#e7f7ef;color:#0f7a47}
+.pill.s2{background:#fdf3e3;color:#9a6a12}
+.pill.s3{background:#fbeceb;color:#a8302f}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px 0 3px 0;margin-right:7px;vertical-align:middle}
+
+/* ---- empty / loading / progress ---- */
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty svg{width:46px;height:46px;opacity:.4;margin-bottom:14px}
+.loader{display:none;align-items:center;gap:12px;color:var(--navy);font-weight:500;font-size:14px}
+.loader.on{display:flex}
+.bar-status{padding:9px 24px;border-top:1px solid var(--line);background:#F0F9F4;font-size:13px}
+.bar-status .spin{width:15px;height:15px}
+.spin{width:18px;height:18px;border:2.5px solid rgba(3,41,82,.2);border-top-color:var(--navy);border-radius:50%;animation:sp .7s linear infinite}
+.progwrap{display:none;width:100%;margin:16px 0 22px;align-items:center;gap:20px;background:var(--card);border-radius:var(--cut-md);box-shadow:var(--shadow-card);padding:18px 24px}
+.progwrap.on{display:flex}
+.progcircle{position:relative;width:88px;height:88px;flex-shrink:0}
+.progring{width:88px;height:88px;transform:rotate(-90deg)}
+.progring .ring-bg{fill:none;stroke:#E9EEED;stroke-width:9}
+.progring .ring-fill{fill:none;stroke:var(--green);stroke-width:9;stroke-linecap:round;
+  stroke-dasharray:326.7;stroke-dashoffset:326.7;transition:stroke-dashoffset .5s ease}
+.ring-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:600;color:var(--navy)}
+.progtext{flex:1}
+.proghead{display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--navy);margin-bottom:5px}
+.proghead .spin{width:15px;height:15px;border-color:rgba(3,41,82,.25);border-top-color:var(--navy);margin-right:9px}
+.progsub{font-size:12px;color:var(--muted)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.banner{display:none;background:#fbeceb;border:1px solid #f0c4c2;color:#a8302f;border-radius:var(--cut-md);padding:12px 18px;font-size:13.5px;margin-bottom:18px}
+.banner.on{display:block}
+
+/* ---- drawer ---- */
+.overlay{position:fixed;inset:0;background:rgba(3,41,82,.45);opacity:0;visibility:hidden;transition:.2s;z-index:40}
+.overlay.on{opacity:1;visibility:visible}
+.drawer{position:fixed;top:0;right:0;height:100%;width:560px;max-width:94vw;background:#fff;transform:translateX(100%);transition:transform .26s cubic-bezier(.4,0,.2,1);z-index:50;overflow-y:auto;box-shadow:var(--shadow-large);border-radius:24px 0 24px 0}
+.drawer.on{transform:translateX(0)}
+.dhead{position:sticky;top:0;background:#fff;color:var(--navy);padding:26px 26px 18px;z-index:2;border-radius:24px 0 0 0} /* matches the drawer's own top-left; its bottom-right corner sits mid-drawer, so it stays square */
+.dhead .x{position:absolute;top:20px;right:20px;background:var(--neutral);border:none;color:var(--gray);width:30px;height:30px;border-radius:10px 0 10px 0;font-size:17px;cursor:pointer}
+.dhead .x:hover{background:var(--green);color:#fff}
+.dhead .big{font-size:21px;font-weight:500;margin:7px 36px 4px 0;line-height:1.25;color:var(--navy)}
+.dhead .meta{font-size:12.5px;color:var(--muted)}
+.dhead .sect{color:var(--blue)!important}
+.dbody{padding:24px 26px}
+.sect{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--green);font-weight:500;margin:22px 0 10px}
+.sect:first-child{margin-top:0}
+.field{font-size:14px;margin-bottom:9px}
+.field b{color:var(--navy);font-weight:500}
+.scorebox{display:flex;align-items:baseline;gap:10px;margin:6px 0 4px}
+.scorebox .v{font-size:40px;font-weight:600;letter-spacing:-.02em}
+.scorebox .of{font-size:15px;color:var(--muted)}
+.kpi{margin:11px 0}
+.kpi .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.kpi .top b{font-weight:500;color:var(--navy)}
+.kpi .top .w{color:var(--muted);font-size:11.5px}
+.track{height:8px;background:var(--neutral);border-radius:4px 0 4px 0;overflow:hidden}
+.fill{height:100%;border-radius:4px 0 4px 0}
+.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.tag{background:var(--neutral);color:var(--navy);font-size:12px;font-weight:400;border-radius:8px 0 8px 0;padding:4px 10px}
+.rationale{background:#F6F9F8;border-left:3px solid var(--blue);border-radius:8px 0 8px 0;padding:12px 14px;font-size:13.5px;font-style:italic;color:#33464f}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:34px 0 24px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.t-hide{display:none}.charts{grid-template-columns:1fr}.hero h1{font-size:29px}}
+
+/* ---- charts ---- */
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px}
+.chart-toggle-row{display:flex;justify-content:flex-end;margin-bottom:10px}
+.chart-card{background:var(--card);border:none;border-radius:var(--cut-md);padding:18px 20px;box-shadow:var(--shadow-card)}
+.chart-box{position:relative;height:220px;width:100%}
+.chart-box canvas{position:absolute;top:0;left:0;width:100%!important;height:100%!important}
+.chart-title{font-size:13px;font-weight:500;color:var(--navy);margin-bottom:10px}
+
+/* ---- advanced settings ---- */
+.adv{background:var(--card);border:none;border-radius:var(--cut-md);margin-bottom:22px;overflow:hidden;box-shadow:var(--shadow-card)}
+.adv summary{cursor:pointer;padding:15px 20px;font-size:13.5px;font-weight:500;color:var(--navy);list-style:none;user-select:none}
+.adv summary:hover{color:var(--green)}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::before{content:'\2699  ';opacity:.7}
+.adv[open] summary{border-bottom:1px solid var(--line)}
+.adv-body{padding:18px 20px}
+.adv-h{font-size:13px;font-weight:500;color:var(--navy);margin-bottom:4px}
+.adv-p{font-size:12.5px;color:var(--muted);margin-bottom:14px;max-width:560px}
+.wrow{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.wrow label{font-size:13px;width:170px;color:var(--ink)}
+.wrow input{width:70px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px 0 8px 0;padding:6px 8px;text-align:right}
+.adv-actions{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.adv-actions select{font:inherit;font-size:12.5px;color:var(--navy);background:#fff;border:1px solid var(--line);border-radius:8px 0 8px 0;padding:7px 11px;cursor:pointer}
+.adv-actions select:focus{outline:2px solid var(--blue);outline-offset:1px}
+.wsum{font-size:13px;font-weight:500;margin-right:auto}
+.wsum.bad{color:var(--err)} .wsum.ok{color:var(--green)}
+.rescore-btn{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:var(--cut-sm);padding:9px 16px;font:inherit;font-weight:400;font-size:13px;cursor:pointer;margin-top:6px;transition:opacity .15s}
+.rescore-btn:hover{background:var(--grad-accent)!important;color:#fff!important;border-color:transparent!important;opacity:1}
+.rescore-btn:disabled{opacity:.5;cursor:default}
+.badge-deep{display:inline-block;background:#eef6fb;color:var(--blue);border:1px solid #cbe7f6;font-size:10.5px;font-weight:500;border-radius:6px 0 6px 0;padding:2px 8px;margin-left:6px;vertical-align:middle}
+/* ---- grill me (live refinement chat, in-drawer) ---- */
+.grillbox{background:#F6F9F8;border:1px solid var(--line);border-radius:14px 0 14px 0;padding:16px;margin-top:10px}
+.grillintro{font-size:12.5px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.msglist{display:flex;flex-direction:column;gap:10px;max-height:38vh;overflow-y:auto;padding:2px}
+.msg{max-width:86%;padding:9px 13px;font-size:13.5px;line-height:1.5;border-radius:12px 0 12px 0}
+.msg.ai{background:#fff;color:var(--ink);align-self:flex-start;border:1px solid var(--line)}
+.msg.user{background:var(--navy);color:#fff;align-self:flex-end;border-radius:12px 0 12px 0}
+.grilltyping{align-self:flex-start;color:var(--muted);font-size:12.5px;font-style:italic;padding:2px 13px}
+.inputrow{display:flex;gap:8px;margin-top:12px}
+.inputrow input{flex:1;font:inherit;font-size:13.5px;border:1px solid var(--line);border-radius:10px 0 10px 0;padding:9px 12px}
+.inputrow input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.sendbtn{background:var(--navy);color:#fff;border:none;border-radius:10px 0 10px 0;padding:0 16px;font:inherit;font-size:13.5px;cursor:pointer}
+.sendbtn:disabled{opacity:.5;cursor:default}
+.rlabel{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:12px 0 3px}
+.rlabel:first-child{margin-top:0}
+.rval{font-size:13.5px;color:#22343d;background:#fff;border:1px solid var(--line);border-radius:8px 0 8px 0;padding:8px 11px}
+.grillerr{display:none;background:#fbeceb;border:1px solid #f0c4c2;color:#a8302f;border-radius:8px 0 8px 0;padding:8px 12px;font-size:12.5px;margin-top:10px}
+.origtoggle{margin-top:16px}
+.origtoggle summary{cursor:pointer;font-size:12px;color:var(--muted);font-weight:500;list-style:none;user-select:none}
+.origtoggle summary::before{content:'▸ ';display:inline-block}
+.origtoggle[open] summary::before{content:'▾ '}
+.origtoggle .origbody{margin-top:8px;padding:10px 12px;background:#F6F9F8;border-radius:8px 0 8px 0;font-size:12.5px}
+.origtoggle .origbody .rlabel{margin:8px 0 2px}
+.origtoggle .origbody .rlabel:first-child{margin-top:0}
+.origtoggle .origbody .rval{background:#fff}
+.deco{display:inline-block;font-size:11px;font-weight:500;border-radius:8px 0 8px 0;padding:3px 10px}
+.deco.shortlist{background:#e7f7ef;color:#0f7a47}
+.deco.further{background:#fdf3e3;color:#9a6a12}
+.deco.decline{background:#fbeceb;color:#a8302f}
+.swwrap{margin-top:6px}
+.swsec{margin-bottom:9px}
+.swh2{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.swul{margin:0;padding-left:17px}
+.swul li{font-size:12.5px;margin-bottom:2px;color:#33464f;line-height:1.4}
+.decstrip{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:0;border:1px solid var(--line);border-radius:16px 0 16px 0;overflow:hidden;margin-bottom:8px}
+.dccell{padding:11px 14px;border-right:1px solid var(--line);background:#F6F9F8}
+.dccell:last-child{border-right:none}
+.dclab{font-size:9.5px;font-weight:600;color:var(--muted);letter-spacing:.05em;margin-bottom:3px}
+.dcval{font-size:20px;font-weight:600;line-height:1.1}
+.voterow{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+.bottomline{background:#eef6fb;border-left:3px solid var(--blue);border-radius:8px 0 8px 0;padding:10px 13px;font-size:13.5px;color:#1f3b47;line-height:1.5;margin-bottom:6px}
+.panelist{border-left:3px solid var(--line);background:#F6F9F8;border-radius:8px 0 8px 0;padding:8px 12px;margin-bottom:7px}
+.panelist .prow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.panelist .pr{font-size:13px;font-weight:500;color:var(--navy)}
+.panelist .pv{font-size:11.5px;font-weight:600}
+.panelist .pul{margin:4px 0 0;padding-left:16px}
+.panelist .pul li{font-size:12.3px;color:#33464f;margin-bottom:2px;line-height:1.4}
+.concl-box{background:#eef6fb;border-left:3px solid var(--blue);border-radius:8px 0 8px 0;padding:11px 13px;font-size:13px;color:#1f3b47;line-height:1.5}
+.deepwait{display:flex;align-items:center;gap:10px;background:#F6F9F8;border:1px dashed #CBD5E1;border-radius:var(--cut-sm);padding:10px 13px;font-size:13px;color:var(--muted);margin-top:6px}
+
+/* ---- brief-style drawer ---- */
+.brief-rule{height:3px;background:var(--blue);border-radius:2px 0 2px 0;margin:0 0 4px}
+.brief-rule.g{background:var(--green);margin-bottom:16px}
+.blabel{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--gray);font-weight:600;margin:18px 0 7px}
+.blabel:first-child{margin-top:0}
+.bbox{border:1px solid var(--line);border-radius:16px 0 16px 0;padding:12px 16px;font-size:13.5px;color:#22343d;line-height:1.5;background:#fff}
+.bbox.soft{background:#F6F9F8}
+.bbox ul{margin:0;padding-left:17px}
+.bbox ul li{margin-bottom:4px}
+.bbox ul li:last-child{margin-bottom:0}
+.logi{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+.logi div{font-size:13px;color:#22343d}
+.logi b{color:var(--navy);font-weight:500}
+.scline{display:flex;align-items:baseline;gap:9px;margin:2px 0 10px}
+.scline .v{font-size:30px;font-weight:600;letter-spacing:-.02em}
+.scline .of{font-size:14px;color:var(--muted)}
+.scline .tag2{font-size:12px;font-weight:500;margin-left:6px}
+.ktable{width:100%;border-collapse:collapse;font-size:13px}
+.ktable th{text-align:left;font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--gray);font-weight:600;padding:0 0 7px;border:none;background:none}
+.ktable th.r,.ktable td.r{text-align:right}
+.ktable td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.ktable tr:last-child td{border-bottom:none}
+.ktable td.kn{font-weight:500;color:var(--navy)}
+.ktable td.kw{color:var(--muted)}
+.ktable td.ks{font-weight:600}
+.vpills{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 12px}
+.vpill{font-size:11.5px;font-weight:500;border-radius:8px 0 8px 0;padding:4px 12px;white-space:nowrap}
+.vpill.yes{background:#e7f7ef;color:#0f7a47}
+.vpill.cond{background:#eef6fb;color:#1c6f9c}
+.vpill.unsure{background:#eef0f1;color:#4a4f55}
+.vpill.no{background:#fbeceb;color:#a8302f}
+.brow{font-size:13px;color:#22343d;line-height:1.55;margin-bottom:8px}
+.brow b{color:var(--navy);font-weight:500}
+.brief-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+</style>
+<script src="/static/chart.umd.min.js"></script>
+<script>
+// If the local Chart.js file is missing or failed to load, fall back to the CDN.
+if(typeof Chart==='undefined'){
+  document.write('<script src="https:\/\/cdnjs.cloudflare.com\/ajax\/libs\/Chart.js\/4.4.1\/chart.umd.min.js"><\/script>');
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="hdr-logo" style="font-weight:800;font-size:18px;letter-spacing:.02em">Meridian Digital</div>
+    <div class="dept">Meridian Digital · Network Services</div>
+  </div>
+  <div class="hero">
+    
+    
+    <div class="eyebrow">Idea Management Hub</div>
+    <h1>Evaluate &amp; rank employee ideas</h1>
+    <p>Upload the idea submissions and each one is scored against the five-KPI strategic matrix, ranked out of 5, and saved to your evaluation registry.</p>
+    <div class="rules"><div class="r1"></div></div>
+  </div>
+</header>
+
+<div class="shell">
+  <div class="bar">
+    <div class="bar-row">
+      <div>
+        <div class="lbl">Idea submissions</div>
+        <div class="sub">Microsoft Forms export · .xlsx or .csv · one idea per row</div>
+      </div>
+      <label class="filebtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        Choose file
+        <input type="file" id="file" accept=".xlsx,.csv">
+      </label>
+      <span class="fname" id="fname">No file selected</span>
+      <button class="ghost" id="runBtn" onclick="runEval()" disabled>Evaluate ideas</button>
+      <div class="spacer"></div>
+      <a class="ghost" style="text-decoration:none;display:inline-flex;align-items:center" href="/intake">+ Submit a new idea</a>
+      <button class="ghost deep" id="deepBtn" onclick="deepAnalyze()">★ Deep Analyze top 10</button>
+    </div>
+    <div class="loader bar-status" id="loader"><div class="spin"></div><span id="loaderTxt">Scoring…</span></div>
+    <div class="bar-row">
+      <button class="ghost" onclick="location.href='/api/export.xlsx'">Export Excel</button>
+      <button class="ghost" id="pdfCompleteAllBtn" onclick="window.open('/api/board-pack-complete.html?all=1','_blank')" style="display:none">Full deep-dives · all ideas</button>
+      <button class="ghost" id="pdfFullAllBtn" onclick="window.open('/api/board-pack-full.html?all=1','_blank')" style="display:none">Board discussion · all ideas</button>
+      <button class="ghost" id="pdfAllBtn" onclick="window.open('/api/board-pack.pdf?all=1','_blank')" style="display:none">Summaries · all ideas</button>
+      <button class="ghost danger" style="margin-left:10px" onclick="clearDb()">Clear registry</button>
+    </div>
+  </div>
+
+  <div class="progwrap" id="prog">
+    <div class="progcircle">
+      <svg viewBox="0 0 120 120" class="progring">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="ring-center"><span id="progCount">0/0</span></div>
+    </div>
+    <div class="progtext">
+      <div class="proghead"><span class="spin"></span><span id="progLabel">Deep analysis in progress…</span></div>
+      <div class="progsub" id="progSub">Each idea gets a full board-level review · this can take a moment per idea.</div>
+    </div>
+  </div>
+
+  <div class="banner" id="banner"></div>
+  <div id="regMeta" style="font-size:12.5px;color:var(--muted);margin:-8px 0 18px 2px"></div>
+
+  <div class="stats">
+    <div class="stat navy"><div class="n" id="sTotal">0</div><div class="k">Ideas evaluated</div></div>
+    <div class="stat green"><div class="n" id="sShort">0</div><div class="k">Shortlisted</div></div>
+    <div class="stat warn"><div class="n" id="sReview">0</div><div class="k">Further review</div></div>
+    <div class="stat err"><div class="n" id="sDeclined">0</div><div class="k">Not shortlisted</div></div>
+    <div class="stat blue"><div class="n" id="sAvg">—</div><div class="k">Average score</div></div>
+  </div>
+
+  <div class="chart-toggle-row" id="chartToggleRow" style="display:none">
+    <button class="chip" id="chartToggle" onclick="toggleCharts()">Hide charts</button>
+  </div>
+  <div class="charts" id="charts" style="display:none">
+    <div class="chart-card">
+      <div class="chart-title">Score distribution</div>
+      <div class="chart-box"><canvas id="distChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Ideas by strategic category</div>
+      <div class="chart-box"><canvas id="catChart"></canvas></div>
+    </div>
+  </div>
+
+  <details class="adv" id="advPanel">
+    <summary>Advanced settings</summary>
+    <div class="adv-body">
+      <div class="adv-block">
+        <div class="adv-h">Scoring weights</div>
+        <p class="adv-p">Adjust how much each KPI counts toward the final score. Must total 100%. Saving re-ranks all saved scores instantly (no AI cost) and applies to future evaluations.</p>
+        <div id="weightRows"></div>
+        <div class="adv-actions">
+          <span id="weightSum" class="wsum">Total: 100%</span>
+          <button class="ghost" onclick="saveWeights()">Save weights</button>
+          <button class="ghost" onclick="resetWeights()">Reset to default</button>
+        </div>
+      </div>
+      <div class="adv-block">
+        <div class="adv-h">Review depth</div>
+        <p class="adv-p">Full council runs six separate AI board members in parallel, each judging independently without seeing the others, then a chair reconciles their real verdicts. Budget mode runs one call that plays all six, which is cheaper and uses fewer requests. Full is the production setting; budget is the fallback if credit runs low.</p>
+        <div class="adv-actions">
+          <span id="modeStatus" class="wsum"></span>
+          <select id="councilMode" onchange="saveMode()">
+            <option value="full">Full council · six real members</option>
+            <option value="budget">Budget · single call</option>
+          </select>
+        </div>
+      </div>
+      <div class="adv-block">
+        <div class="adv-h">API usage this session</div>
+        <p class="adv-p">Real token counts from every call the server has made since it started, with an estimated cost. The estimate uses built-in prices, so check them against current Anthropic pricing before quoting a figure to anyone.</p>
+        <div class="adv-actions">
+          <span id="usageOut" class="wsum">Not loaded</span>
+          <button class="ghost" onclick="loadUsage()">Refresh</button>
+          <button class="ghost" onclick="resetUsage()">Reset counter</button>
+        </div>
+      </div>
+      <div class="adv-block">
+        <div class="adv-h">Rescore all ideas</div>
+        <p class="adv-p">Re-run the KPI numbers for every saved idea under the current rubric (a small, fast call per idea). Does not touch board analysis or market research, use this after a rubric or weighting change so scores stay consistent with it.</p>
+        <div class="adv-actions">
+          <span id="rescoreAllStatus" class="wsum"></span>
+          <button class="ghost" id="rescoreAllBtn" onclick="rescoreAll()">Rescore all ideas</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <div class="controls">
+    <button class="chip active" data-f="all" onclick="setFilter(this)">All</button>
+    <button class="chip" data-f="4" onclick="setFilter(this)">4.0 – 5.0</button>
+    <button class="chip" data-f="3" onclick="setFilter(this)">3.0 – 4.0</button>
+    <button class="chip" data-f="2" onclick="setFilter(this)">2.0 – 3.0</button>
+    <button class="chip" data-f="0" onclick="setFilter(this)">Below 2.0</button>
+    <select class="sort" id="sort" onchange="render()">
+      <option value="score">Sort: Final score</option>
+      <option value="title">Sort: Title (A–Z)</option>
+      <option value="strategicAlignment">Sort: Strategic Alignment</option>
+      <option value="businessImpact">Sort: Business Impact</option>
+      <option value="feasibility">Sort: Feasibility</option>
+    </select>
+  </div>
+
+  <div class="panel">
+    <h2>Evaluation registry <span class="count" id="shownCount">0</span></h2>
+    <div id="tableWrap">
+      <div class="empty" id="emptyState">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 17H7A5 5 0 017 7h1m6 10h2a5 5 0 000-10h-1M8 12h8"/></svg>
+        <div>No ideas in the registry yet. Upload a submissions file to begin.</div>
+      </div>
+      <table id="table" style="display:none">
+        <thead><tr>
+          <th>Idea</th><th class="t-hide">Category</th><th>Score</th><th>Status</th><th class="t-hide">Tags</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<footer id="foot">Meridian Digital | Network Services</footer>
+
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer"></div>
+
+<script>
+const KPIS=[["strategicAlignment","Strategic Alignment",.25],["businessImpact","Business Impact",.25],["feasibility","Feasibility",.20],["timeToValue","Time to Value",.15],["audienceReach","Audience Reach",.15]];
+let DATA=[], FILTER="all";
+let ACTIVE_W=Object.fromEntries(KPIS.map(([k,,w])=>[k,w]));  // live weights; refreshed from /api/weights
+
+function scoreColor(s){if(s>=4)return'var(--green)';if(s>=3)return'#3a9d5a';if(s>=2)return'var(--warn)';return'var(--err)'}
+function statusClass(st){if(st.startsWith('Shortlisted'))return's1';if(st.startsWith('Further'))return's2';return's3'}
+function esc(t){const d=document.createElement('div');d.textContent=t==null?'':t;return d.innerHTML}
+
+async function loadHistory(){
+  const r=await fetch('/api/history');const j=await r.json();
+  DATA=j.data||[];render();updateMeta(j.meta)
+}
+let LAST_META=null;
+function updateMeta(m){
+  LAST_META=m;
+  const el=document.getElementById('regMeta');
+  if(!m||!m.count){el.textContent='';return}
+  let when='';
+  if(m.lastEvaluated){
+    const d=new Date(m.lastEvaluated);
+    when=' · last evaluated '+d.toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  }
+  el.innerHTML='&#128202; '+m.count+' idea'+(m.count==1?'':'s')+' saved in registry'+when+' · history is kept until you clear it'+
+    (PREFETCH_NOTE?' · <span style="color:var(--blue)">'+PREFETCH_NOTE+'</span>':'');
+}
+
+// ---- background market research progress ----
+// Research for the top ideas starts as soon as scoring finishes, so the slow
+// step is already done (or underway) by the time Deep Analyze is clicked.
+let PREFETCH_NOTE='';
+async function pollPrefetch(){
+  for(let i=0;i<600;i++){
+    let s;
+    try{const r=await fetch('/api/prefetch-status');s=await r.json()}catch(e){break}
+    if(!s.success)break;
+    const finished=s.done+s.failed;
+    if(s.running){
+      PREFETCH_NOTE='researching market for top ideas… '+finished+'/'+s.total;
+    }else{
+      PREFETCH_NOTE=finished?('market research ready for '+s.done+' idea'+(s.done==1?'':'s')+
+        (s.failed?', '+s.failed+' failed':'')):'';
+      updateMeta(LAST_META);
+      setTimeout(()=>{PREFETCH_NOTE='';updateMeta(LAST_META)},8000);
+      return;
+    }
+    updateMeta(LAST_META);
+    await new Promise(r=>setTimeout(r,2000));
+  }
+}
+function setFilter(b){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));b.classList.add('active');FILTER=b.dataset.f;render()}
+
+// ---- deep analysis: render in drawer (plain language, scannable) ----
+const VERDICT_COL={'Yes':'#0F766E','Yes, with conditions':'#2563EB','Not sure':'#5F646A','No':'#D95554'};
+function decoClass(d){return d==='Shortlist'?'shortlist':d==='Further review'?'further':'decline'}
+function deepSection(x){
+  const dp=x.deepAnalysis;
+  if(!dp){
+    return `<div class="sect">Board-level deep analysis</div>
+      <div class="deepwait"><span>Not yet deep-analyzed.</span>
+      <button class="rescore-btn" style="margin:0" onclick="deepOne('${esc(x.id)}',this)">Run deep analysis</button></div>`;
+  }
+  const sw=dp.swot||{};
+  // vote tally
+  const tally={'Yes':0,'Yes, with conditions':0,'Not sure':0,'No':0};
+  (dp.panel||[]).forEach(p=>{if(tally[p.verdict]!=null)tally[p.verdict]++});
+  const score=(x.weightedScore!=null?x.weightedScore.toFixed(2):'—');
+  const scol=x.weightedScore>=4?'#0F766E':x.weightedScore>=3?'#3A9D5A':x.weightedScore>=2?'#E8A843':'#D95554';
+  const dcol=dp.decision==='Shortlist'?'#0F766E':dp.decision==='Further review'?'#E8A843':'#D95554';
+
+  const swblock=(t,arr,c)=>`<div class="swsec"><div class="swh2" style="color:${c}">${t}</div>
+      <ul class="swul">${(arr||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul></div>`;
+
+  const panel=(dp.panel||[]).map(p=>{
+    const c=VERDICT_COL[p.verdict]||'#5F646A';
+    const pts=(p.points||[]).map(pt=>`<li>${esc(pt)}</li>`).join('');
+    const conf=p.confidence?`<span style="font-size:10px;color:var(--muted);background:#f3f4f6;border-radius:3px 0 3px 0;padding:1px 5px;margin-left:4px">conf. ${esc(p.confidence)}</span>`:'';
+    return `<div class="panelist" style="border-left-color:${c}">
+      <div class="prow"><span class="pr">${p.icon?esc(p.icon)+' ':''}${esc(p.role)}</span>
+        <span class="pv" style="color:${c}">${esc(p.verdict)}</span>${conf}</div>
+      <ul class="pul">${pts}</ul></div>`;
+  }).join('');
+
+  const ksa=dp.ksaContext;
+  const ksaHtml=Array.isArray(ksa)
+    ? `<ul class="swul">${ksa.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`
+    : (ksa?`<div class="field">${esc(ksa)}</div>`:'');
+
+  // keyDebate / strongestObjection / boardResponse are bullet lists. Older
+  // records saved before that change still hold a single string, so accept both.
+  const bulletList=(v,cls='swul')=>{
+    const items=Array.isArray(v)?v.filter(Boolean):(v?[v]:[]);
+    return items.length?`<ul class="${cls}">${items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`:'';
+  };
+
+  return `
+    <div class="blabel" style="margin-top:22px">AI rationale &amp; board verdict</div>
+    <div class="decstrip">
+      <div class="dccell"><div class="dclab">DECISION</div><div class="dcval" style="color:${dcol}">${esc(dp.decision||'Pending')}</div></div>
+      <div class="dccell"><div class="dclab">CONFIDENCE</div><div class="dcval" style="color:var(--navy)">${esc(dp.confidence||'—')}</div></div>
+      <div class="dccell"><div class="dclab">SCORE</div><div class="dcval" style="color:${scol}">${score}</div></div>
+    </div>
+    <div class="vpills">
+      <span class="vpill yes">${tally['Yes']} Yes</span>
+      <span class="vpill cond">${tally['Yes, with conditions']} Yes, with conditions</span>
+      <span class="vpill unsure">${tally['Not sure']} Not sure</span>
+      <span class="vpill no">${tally['No']} No</span>
+    </div>
+    <div class="brief-actions">
+      <button class="rescore-btn" style="margin:0" onclick="window.open('/api/board-pack.pdf?id=${encodeURIComponent(x.id)}','_blank')">Summary · 1 page</button>
+      <button class="rescore-btn" style="margin:0;background:#fff;color:var(--navy);border:1.5px solid var(--navy)" onclick="window.open('/api/board-pack-full.html?id=${encodeURIComponent(x.id)}','_blank')">Board discussion · 2 pages</button>
+      <button class="rescore-btn" style="margin:0;background:#fff;color:var(--navy);border:1.5px solid var(--navy)" onclick="window.open('/api/board-pack-complete.html?id=${encodeURIComponent(x.id)}','_blank')">Full deep-dive · 3 pages</button>
+    </div>
+
+    ${dp.bottomLine?`<div class="bottomline"><b>Bottom line.</b> ${esc(dp.bottomLine)}</div>`:''}
+
+    <div class="sect">Summary</div>
+    <div class="field">${esc(dp.executiveSummary||'')}</div>
+
+    <div class="sect">Strengths, weaknesses, opportunities, risks</div>
+    <div class="swwrap">
+      ${swblock('Strengths',sw.strengths,'#0f7a47')}
+      ${swblock('Weaknesses',sw.weaknesses,'#a8302f')}
+      ${swblock('Opportunities',sw.opportunities,'#2563EB')}
+      ${swblock('Risks / threats',sw.threats,'#9a6a12')}
+    </div>
+
+    <div class="sect">What the board said</div>
+    ${panel}
+
+    ${dp.keyDebate?`<div class="sect">Main point of disagreement</div>${bulletList(dp.keyDebate)}`:''}
+    ${(()=>{const ch=dp.challenge;if(!ch)return '';const upheld=ch.decisionUpheld;const outLbl=upheld?'Decision upheld':`Revised to ${esc(dp.decision||'')}`;const outCls=upheld?'#0f7a47':'#8a5a13';return `<div class="sect">Board challenge review</div><div class="field" style="background:#fafbfc;border:1px solid #e5e7eb;border-radius:6px 0 6px 0;padding:10px 14px;font-size:12.5px"><div class="dclab">Strongest objection</div>${bulletList(ch.strongestObjection)}<div class="dclab" style="margin-top:8px">Board response</div>${bulletList(ch.boardResponse)}<div style="margin-top:8px"><strong style="color:${outCls}">${outLbl}</strong> · final confidence ${esc(ch.finalConfidence||'')}</div></div>`;})()}
+    ${ksaHtml?`<div class="sect">Fit with Saudi Vision 2030</div>${ksaHtml}`:''}
+    <div class="sect">Final decision</div>
+    <div class="concl-box">${esc(dp.conclusion||'')}</div>
+    ${(dp.conditions||[]).length?`<div class="sect">What to do next</div><ul class="swul">${dp.conditions.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}
+    ${marketSection(x)}
+    ${grillSection(x)}`;
+}
+
+// ---- market research: live web-grounded competitor/market context ----
+function marketSection(x){
+  const mr=x.marketResearch;
+  if(!mr){
+    return `<div class="sect" style="margin-top:22px">Market research</div>
+      <div class="deepwait"><span>No market research on file for this idea (it may have failed, hit a rate limit, or this idea was deep-analyzed before this feature existed).</span>
+      <button class="rescore-btn" style="margin:0" onclick="marketOne('${esc(x.id)}',this)">Try researching the market</button></div>`;
+  }
+  const compRows=(mr.competitors||[]).map(c=>`
+      <div class="panelist" style="border-left-color:#2563EB">
+        <div class="prow"><span class="pr">${esc(c.name)}</span></div>
+        <div class="field" style="margin:2px 0 4px">${esc(c.whatTheyDo)}</div>
+        <div class="field" style="color:#1c6f9c"><b>vs. this idea:</b> ${esc(c.howThisIdeaCompares)}</div>
+      </div>`).join('') || `<div class="field">No named competitors found — may be a niche or internal-first idea.</div>`;
+  const summaryLis=(Array.isArray(mr.marketSummary)?mr.marketSummary:[mr.marketSummary]).filter(Boolean)
+    .map(s=>`<li>${esc(s)}</li>`).join('');
+  const signals=(mr.customerSignals||[]).map(s=>`<li>${esc(s)}</li>`).join('');
+  const gaps=(mr.marketGaps||[]).map(s=>`<li>${esc(s)}</li>`).join('');
+  const altPos=(mr.alternativePositioning||[]).map(a=>
+    `<li><b>${esc(a.competitor)}:</b> ${esc(a.whyChooseThis)}</li>`).join('');
+  const srcs=(mr.sources||[]).map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a></li>`).join('');
+  // confidence sometimes comes back empty on a live run despite the schema
+  // marking it required (tool-call fields aren't hard-enforced) - degrade
+  // gracefully instead of showing a broken "confidence —" pill
+  const confBadge = mr.confidence
+    ? `<span class="badge-deep" style="color:${mr.confidence==='High'?'#0f7a47':mr.confidence==='Medium'?'#9a6a12':'#a8302f'};
+         border-color:${mr.confidence==='High'?'#0f7a47':mr.confidence==='Medium'?'#9a6a12':'#a8302f'}">confidence ${esc(mr.confidence)}</span>`
+    : '';
+  return `
+    <div class="sect" style="margin-top:26px">Market research ${confBadge}</div>
+    ${summaryLis?`<ul class="swul" style="margin-bottom:2px">${summaryLis}</ul>`:''}
+    ${mr.competitors&&mr.competitors.length?`<div class="swh2" style="margin-top:16px">Who else does this</div>${compRows}`:`<div style="margin-top:16px">${compRows}</div>`}
+    ${signals?`<div class="swh2" style="margin-top:16px">What users say about existing options</div><ul class="swul">${signals}</ul>`:''}
+    ${mr.positioning?`<div class="swh2" style="margin-top:16px">Where this idea would sit</div><div class="field">${esc(mr.positioning)}</div>`:''}
+    ${altPos?`<div class="swh2" style="margin-top:16px">Why choose this over each option</div><ul class="swul">${altPos}</ul>`:''}
+    ${gaps?`<div class="swh2" style="margin-top:16px">Gaps / opportunities</div><ul class="swul">${gaps}</ul>`:''}
+    ${srcs?`<div class="swh2" style="margin-top:16px">Sources</div><ul class="swul" style="font-size:11.5px">${srcs}</ul>`:''}
+    <div style="margin-top:14px"><button class="rescore-btn" style="margin:0;background:#fff;color:var(--navy);border:1.5px solid var(--navy);font-size:12px" onclick="marketOne('${esc(x.id)}',this,true)">Re-research</button></div>`;
+}
+
+async function marketOne(id,btn,force){
+  btn.disabled=true;const orig=btn.textContent;btn.textContent='Researching…';
+  try{
+    const r=await fetch('/api/market-research',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ids:[id],force:!!force})});
+    const j=await r.json();
+    if(!j.success||(j.errors&&j.errors.length)){
+      showBanner((j.errors&&j.errors[0]&&j.errors[0].error)||'Market research failed.');
+      btn.disabled=false;btn.textContent=orig;return;
+    }
+    await loadHistory();
+    const idx=DATA.findIndex(d=>d.id===id);
+    if(idx>=0)openDrawer(idx);   // reopen with fresh research
+  }catch(e){
+    showBanner('Market research failed: '+e.message);
+    btn.disabled=false;btn.textContent=orig;
+  }
+}
+
+// ---- grill me: live in-drawer refinement call, for already-scored ideas ----
+let GRILL_ID=null, GRILL_HISTORY=[], GRILL_REFINED=null;
+
+function grillSection(x){
+  return `<div class="sect" style="margin-top:26px">Sharpen this idea</div>
+    <div class="grillintro">Answer a few questions to sharpen this idea. Applying the result updates everything, so nothing stays out of date.</div>
+    <div id="grillWrap">
+      <button class="rescore-btn" style="margin:0" onclick="grillStart('${esc(x.id)}')">Sharpen this idea</button>
+    </div>
+    ${x.preGrillSnapshot?origSubmissionToggle(x):''}`;
+}
+
+function origSubmissionToggle(x){
+  const s=x.preGrillSnapshot;
+  const rows=[
+    ['Title',s.title],['Description',s.description],['Category',s.category],
+    ['Audience',(s.audienceType||'')+' ('+(s.userCount||'')+')'],['Benefits',s.benefits],
+    ['Timeline',s.timeFrame],['Complexity',s.complexity],['Cost',s.cost],
+    ['Vendors',s.vendors],['Departments',s.departments],
+  ];
+  if(s.proposedSolution)rows.push(['Proposed approach',s.proposedSolution]);
+  const scoreLine=(s.weightedScore!=null?(+s.weightedScore).toFixed(2):'—')+' / 5.00 · '+esc(s.status||'');
+  return `<details class="origtoggle">
+    <summary>View the original version</summary>
+    <div class="origbody">
+      <div class="rlabel">Original score</div><div class="rval">${scoreLine}</div>
+      ${rows.map(([l,v])=>`<div class="rlabel">${esc(l)}</div><div class="rval">${esc(v||'—')}</div>`).join('')}
+    </div>
+  </details>`;
+}
+
+async function grillStart(id){
+  GRILL_ID=id;
+  GRILL_HISTORY=[{role:'user',content:'Ask me your first question about this idea.'}];
+  GRILL_REFINED=null;
+  document.getElementById('grillWrap').innerHTML=`<div class="grillbox">
+      <div class="msglist" id="grillMsgs"></div>
+      <div class="inputrow"><input id="grillInput" placeholder="Type your answer…" onkeydown="if(event.key==='Enter')grillSend()">
+      <button class="sendbtn" id="grillSendBtn" onclick="grillSend()">Send</button></div>
+      <div class="grillerr" id="grillErr"></div>
+    </div>`;
+  await grillTurn(true);
+}
+
+function grillMsg(role,text){
+  const list=document.getElementById('grillMsgs');
+  if(!list)return;
+  const div=document.createElement('div');
+  div.className='msg '+(role==='user'?'user':'ai');
+  div.textContent=text;
+  list.appendChild(div);
+  list.scrollTop=list.scrollHeight;
+}
+
+function grillShowErr(msg){
+  const e=document.getElementById('grillErr');
+  if(!e)return;
+  e.textContent=msg;e.style.display='block';
+}
+
+async function grillTurn(isOpening){
+  const list=document.getElementById('grillMsgs');
+  const typing=document.createElement('div');
+  typing.className='grilltyping';typing.id='grillTyping';
+  typing.textContent=isOpening?'Getting started…':'Thinking…';
+  list.appendChild(typing);
+  const errEl=document.getElementById('grillErr');if(errEl)errEl.style.display='none';
+  try{
+    const r=await fetch('/api/grill-chat',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:GRILL_ID,history:GRILL_HISTORY})});
+    const j=await r.json();
+    document.getElementById('grillTyping')?.remove();
+    if(!j.success){grillShowErr(j.error||'Something went wrong.');return}
+    if(j.done){
+      GRILL_REFINED=j.idea;
+      grillMsg('ai',"Thanks, that's enough to work with. Have a look below.");
+      grillShowReview();
+    }else{
+      GRILL_HISTORY.push({role:'assistant',content:j.reply});
+      grillMsg('ai',j.reply);
+    }
+  }catch(e){
+    document.getElementById('grillTyping')?.remove();
+    grillShowErr('Network error: '+e.message);
+  }
+}
+
+async function grillSend(){
+  const inp=document.getElementById('grillInput');
+  const text=inp.value.trim();
+  if(!text)return;
+  grillMsg('user',text);
+  GRILL_HISTORY.push({role:'user',content:text});
+  const sendBtn=document.getElementById('grillSendBtn');
+  inp.value='';inp.disabled=true;sendBtn.disabled=true;
+  await grillTurn(false);
+  inp.disabled=false;sendBtn.disabled=false;inp.focus();
+}
+
+function grillShowReview(){
+  const row=document.getElementById('grillInput')?.closest('.inputrow');
+  if(row)row.style.display='none';
+  const f=GRILL_REFINED;
+  const rows=[
+    ['Title',f.title],['Description',f.description],['Category',f.category],
+    ['Who it serves',(f.audienceType||'')+' ('+(f.userCount||'')+')'],['Expected benefits',f.benefits],
+    ['Timeline',f.timeFrame],['Complexity',f.complexity],['Cost range',f.cost],
+    ['Vendors needed',f.vendors],['Departments involved',f.departments],
+  ];
+  if(f.proposedSolution)rows.push(['Proposed approach',f.proposedSolution]);
+  document.getElementById('grillWrap').insertAdjacentHTML('beforeend',`<div class="grillbox" id="grillReview">
+    <div style="font-size:13.5px;font-weight:500;color:var(--navy);margin-bottom:8px">Your updated idea</div>
+    ${rows.map(([l,v])=>`<div class="rlabel">${esc(l)}</div><div class="rval">${esc(v)}</div>`).join('')}
+    <button class="rescore-btn" style="margin-top:14px" id="grillApplyBtn" onclick="grillApply()">Save changes</button>
+    <div class="grillintro" style="margin-top:8px">Saving updates everything. Usually 30 to 60 seconds.</div>
+  </div>`);
+}
+
+async function grillApply(){
+  const btn=document.getElementById('grillApplyBtn');
+  btn.disabled=true;btn.textContent='Saving… this can take up to a minute';
+  try{
+    const r=await fetch('/api/grill-apply',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:GRILL_ID,idea:GRILL_REFINED})});
+    const j=await r.json();
+    if(!j.success){
+      alert('Apply failed: '+(j.error||'unknown'));
+      btn.disabled=false;btn.textContent='Save changes';return;
+    }
+    await loadHistory();
+    const idx=DATA.findIndex(d=>d.id===GRILL_ID);
+    if(idx>=0)openDrawer(idx);   // reopen fully refreshed: score, SWOT, decision, market, all new
+  }catch(e){
+    alert('Apply error: '+e.message);
+    btn.disabled=false;btn.textContent='Save changes';
+  }
+}
+
+async function deepAnalyze(){
+  if(!DATA.length){alert('Evaluate some ideas first.');return}
+  const n=Math.min(10,DATA.length);
+  if(!confirm('Run board-level deep analysis (including market research) on the top '+n+' highest-scoring ideas? This makes richer AI calls per idea and includes a live web search.'))return;
+  const btn=document.getElementById('deepBtn');
+
+  // figure out the real target set: the top-n that aren't already analyzed
+  const ranked=[...DATA].sort((a,b)=>(b.weightedScore||0)-(a.weightedScore||0)).slice(0,n);
+  const already=ranked.filter(x=>x.deepAnalysis).length;
+  const target=n;                       // bar runs against the full top-n
+  const toDo=n-already;
+  if(toDo<=0){showBanner('All top '+n+' ideas are already deep-analyzed.');return}
+
+  btn.disabled=true;btn.textContent='Analyzing…';
+  // baseline = how many ideas were analyzed in the whole DB before we start;
+  // we show progress as new completions on top of that, capped at the target.
+  let baseline=0;
+  try{const s0=await (await fetch('/api/deep-status')).json(); if(s0&&s0.success)baseline=s0.analyzed.length;}catch(e){}
+  startProg('Deep analysis in progress…', already, target,
+            'Reviewing the top '+n+' ideas and researching the market for each · '+toDo+' to analyze · this can take a moment each.');
+
+  // poll the real DB-backed status while the request runs
+  let polling=true;
+  const poll=async()=>{
+    while(polling){
+      try{
+        const s=await (await fetch('/api/deep-status')).json();
+        if(s&&s.success){
+          // new completions since we started, plus the ones in this set already done
+          const newDone=Math.max(0, s.analyzed.length - baseline);
+          setProg(Math.min(target, already + newDone), target);
+        }
+      }catch(e){/* ignore transient poll errors */}
+      await new Promise(r=>setTimeout(r,1500));
+    }
+  };
+  poll();
+
+  try{
+    const r=await fetch('/api/deep-analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topN:n})});
+    const j=await r.json();
+    polling=false;
+    if(!j.success){showBanner(j.error||'Deep analysis failed.');}
+    else{
+      setProg(target,target);          // snap to complete
+      await loadHistory();
+      if(j.errors&&j.errors.length)showBanner(j.errors.length+' idea(s) failed deep analysis. First: '+(j.errors[0].error||''));
+    }
+  }catch(e){showBanner('Deep analysis error: '+e.message)}
+  finally{
+    polling=false;
+    setTimeout(endProg,600);           // let the full bar show briefly
+    btn.disabled=false;btn.textContent='★ Deep Analyze top 10';
+  }
+}
+
+// ---- progress bar helpers (drive the real count) ----
+function startProg(label,done,total,sub){
+  document.getElementById('progLabel').textContent=label;
+  document.getElementById('progSub').textContent=sub||'';
+  setProg(done,total);
+  document.getElementById('prog').classList.add('on');
+}
+function setProg(done,total){
+  const pct=total>0?Math.min(100,done/total):0;
+  const C=326.7;                       // circumference of r=52 ring
+  document.getElementById('ringFill').style.strokeDashoffset=(C*(1-pct)).toFixed(1);
+  document.getElementById('progCount').textContent=done+'/'+total;
+}
+function endProg(){document.getElementById('prog').classList.remove('on');}
+
+let DEEP_ONE_BUSY=false;
+async function deepOne(id,btn){
+  if(DEEP_ONE_BUSY)return;               // guard against double-click double-spend
+  DEEP_ONE_BUSY=true;
+  if(btn){btn.disabled=true;btn.textContent='Analyzing + researching market… (about a minute)'}
+  try{
+    const r=await fetch('/api/deep-analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:[id]})});
+    const j=await r.json();
+    if(!j.success){alert('Deep analysis failed: '+(j.error||''));return}
+    await loadHistory();
+    const idx=DATA.findIndex(x=>x.id===id);
+    if(idx>=0)openDrawer(idx);
+  }catch(e){alert('Deep analysis error: '+e.message)}
+  finally{
+    DEEP_ONE_BUSY=false;
+    if(btn&&document.body.contains(btn)){btn.disabled=false;btn.textContent='Run deep analysis'}
+  }
+}
+
+
+function filtered(){
+  let d=[...DATA];
+  if(FILTER!=='all'){const lo=+FILTER;d=d.filter(x=>lo===0?x.weightedScore<2:(x.weightedScore>=lo&&x.weightedScore<(lo===4?5.01:lo+1)))}
+  const s=document.getElementById('sort').value;
+  if(s==='title')d.sort((a,b)=>a.title.localeCompare(b.title));
+  else if(s==='score')d.sort((a,b)=>b.weightedScore-a.weightedScore);
+  else d.sort((a,b)=>(b.aiEvaluation[s]||0)-(a.aiEvaluation[s]||0));
+  return d
+}
+
+function render(){
+  // stats over full DATA
+  const n=DATA.length;
+  // Count by status, not by score threshold. Once an idea has been reviewed,
+  // the board's decision is its status, so counting by score alone would put a
+  // declined 4.0 idea in the shortlisted column.
+  const short=DATA.filter(x=>x.status==='Shortlisted for Committee Review').length;
+  const rev=DATA.filter(x=>x.status==='Further Review Required').length;
+  // Counted so declined ideas are visible. Without this card they appear in no
+  // counter at all, since status now follows the board rather than the score.
+  const dec=DATA.filter(x=>x.status==='Not Shortlisted').length;
+  const avg=n?(DATA.reduce((a,x)=>a+x.weightedScore,0)/n).toFixed(2):'—';
+  sTotal.textContent=n;sShort.textContent=short;sReview.textContent=rev;sDeclined.textContent=dec;sAvg.textContent=avg;
+  document.getElementById('pdfAllBtn').style.display=DATA.some(x=>x.deepAnalysis)?'inline-block':'none';
+  document.getElementById('pdfFullAllBtn').style.display=DATA.some(x=>x.deepAnalysis)?'inline-block':'none';
+  document.getElementById('pdfCompleteAllBtn').style.display=DATA.some(x=>x.deepAnalysis)?'inline-block':'none';
+  drawCharts();
+
+  const d=filtered();
+  shownCount.textContent=d.length;
+  const tb=document.getElementById('tbody');
+  document.getElementById('table').style.display=DATA.length?'table':'none';
+  document.getElementById('emptyState').style.display=DATA.length?'none':'block';
+  tb.innerHTML=d.map((x,i)=>{
+    const idx=DATA.indexOf(x);
+    const tags=(x.aiEvaluation.tags||[]).slice(0,2).map(t=>`<span class="tag">${esc(t)}</span>`).join(' ');
+    return `<tr class="row" onclick="openDrawer(${idx})">
+      <td><div class="t-title">${esc(x.title)}${x.deepAnalysis?'<span class="badge-deep">★ Deep</span>':''}</div><div class="t-sub">${esc(x.submitter)} · ${esc(x.submitterDept)}</div></td>
+      <td class="t-hide">${esc(x.category)}</td>
+      <td><span class="score" style="color:${scoreColor(x.weightedScore)}">${x.weightedScore.toFixed(2)}</span></td>
+      <td><span class="pill ${statusClass(x.status)}"><span class="dot" style="background:${scoreColor(x.weightedScore)}"></span>${esc(x.status.replace(' for Committee Review','').replace(' Required',''))}</span></td>
+      <td class="t-hide">${tags}</td>
+    </tr>`}).join('');
+}
+
+function openDrawer(i){
+  const x=DATA[i],ai=x.aiEvaluation;
+  const kRows=KPIS.map(([k,label,w])=>{
+    const v=+ai[k]||0;
+    const wv=ACTIVE_W[k]!=null?ACTIVE_W[k]:w;
+    return `<tr><td class="kn">${label}</td><td class="kw">${Math.round(wv*100)}%</td>
+      <td class="ks r" style="color:${scoreColor(v)}">${v.toFixed(1)} / 5.0</td></tr>`}).join('');
+  const benefitItems=(x.benefits||'').split(/[.;]\s+/).map(s=>s.trim()).filter(Boolean);
+  const benefitHtml=benefitItems.length>1
+    ? `<ul>${benefitItems.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`
+    : esc(x.benefits||'—');
+  document.getElementById('drawer').innerHTML=`
+    <div class="dhead">
+      <button class="x" onclick="closeDrawer()">×</button>
+      <div class="sect" style="margin:0">Proposal evaluation${x.submissionId?' · '+esc(x.submissionId):''}</div>
+      <div class="brief-rule" style="margin:12px 0 0"></div>
+      <div class="big">${esc(x.title)}</div>
+      <div class="meta">${esc(x.submitter)} · ${esc(x.submitterDept)} · ${esc(x.category)}</div>
+      <div class="brief-rule g" style="margin:12px 0 0"></div>
+    </div>
+    <div class="dbody">
+      <div class="blabel">Submission</div>
+      <div class="bbox">${esc(x.description||'—')}</div>
+
+      <div class="blabel">Expected business benefits</div>
+      <div class="bbox">${benefitHtml}</div>
+
+      <div class="blabel">Operational logistics</div>
+      <div class="bbox soft logi">
+        <div><b>Timeline:</b> ${esc(x.timeFrame)}</div>
+        <div><b>Cost:</b> ${esc(x.cost)}</div>
+        <div><b>Complexity:</b> ${esc(x.complexity)}</div>
+        <div><b>Vendors:</b> ${esc(x.vendors)}</div>
+        <div style="grid-column:1/-1"><b>Audience:</b> ${esc(x.audienceType)} (${esc(x.userCount)})</div>
+        <div style="grid-column:1/-1"><b>Departments:</b> ${esc(x.departments)}</div>
+        ${x.proposedSolution?`<div style="grid-column:1/-1"><b>Proposed approach:</b> ${esc(x.proposedSolution)}</div>`:''}
+        ${x.supportingMaterials?`<div style="grid-column:1/-1"><b>Supporting materials:</b> ${/^https?:\/\//.test(x.supportingMaterials)?`<a href="${esc(x.supportingMaterials)}" target="_blank" rel="noopener" style="color:var(--blue)">${esc(x.supportingMaterials)}</a>`:esc(x.supportingMaterials)}</div>`:''}
+      </div>
+
+      <div class="blabel">Weighted score breakdown</div>
+      <div class="scline">
+        <span class="v" style="color:${scoreColor(x.weightedScore)}">${x.weightedScore.toFixed(2)}</span>
+        <span class="of">/ 5.00</span>
+        <span class="pill ${statusClass(x.status)} tag2">${esc(x.status)}</span>
+      </div>
+      <table class="ktable">
+        <thead><tr><th>KPI metric</th><th>Weight</th><th class="r">Assigned score</th></tr></thead>
+        <tbody>${kRows}</tbody>
+      </table>
+      <div class="rationale" style="margin-top:12px">${esc(ai.shortRationale||'')}</div>
+      ${(ai.tags||[]).length?`<div class="tags">${ai.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
+
+      <div class="brief-actions">
+        <button class="rescore-btn" id="rescoreBtn" style="margin:0" onclick="rescore('${esc(x.id)}')">Re-score this idea</button>
+      </div>
+
+      ${deepSection(x)}
+    </div>`;
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('drawer').classList.add('on');
+}
+function closeDrawer(){document.getElementById('overlay').classList.remove('on');document.getElementById('drawer').classList.remove('on')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+
+document.getElementById('file').addEventListener('change',e=>{
+  const f=e.target.files[0];
+  document.getElementById('fname').textContent=f?f.name:'No file selected';
+  document.getElementById('runBtn').disabled=!f;
+});
+
+function showBanner(msg){const b=document.getElementById('banner');b.textContent=msg;b.classList.add('on')}
+function hideBanner(){document.getElementById('banner').classList.remove('on')}
+
+async function runEval(){
+  hideBanner();
+  const f=document.getElementById('file').files[0];if(!f)return;
+  const fd=new FormData();fd.append('file',f);
+  document.getElementById('runBtn').disabled=true;
+  document.getElementById('loaderTxt').textContent='Scoring ideas… (reading '+f.name+')';
+  document.getElementById('loader').classList.add('on');
+  try{
+    const r=await fetch('/api/evaluate',{method:'POST',body:fd});
+    const j=await r.json();
+    if(!j.success){showBanner(j.error||'Evaluation failed.');}
+    else{
+      await loadHistory();
+      if(j.errors&&j.errors.length){showBanner(j.errors.length+' idea(s) could not be scored. First error: '+j.errors[0].error)}
+      if(j.prefetching)pollPrefetch();
+    }
+  }catch(err){showBanner('Could not reach the server: '+err.message)}
+  finally{
+    document.getElementById('loader').classList.remove('on');
+    document.getElementById('runBtn').disabled=false;
+  }
+}
+async function clearDb(){
+  if(!confirm('Clear the entire evaluation registry? This cannot be undone.'))return;
+  await fetch('/api/clear',{method:'POST'});loadHistory()
+}
+
+// ---- charts ----
+let distC=null,catC=null,chartsHidden=false;
+function toggleCharts(){
+  chartsHidden=!chartsHidden;
+  document.getElementById('chartToggle').textContent=chartsHidden?'Show charts':'Hide charts';
+  drawCharts();
+}
+function drawCharts(){
+  const wrap=document.getElementById('charts');
+  const row=document.getElementById('chartToggleRow');
+  if(!wrap)return;
+  const haveData=typeof Chart!=='undefined'&&DATA.length;
+  // toggle row only shows when there's data to chart
+  if(row)row.style.display=haveData?'flex':'none';
+  if(!haveData||chartsHidden){wrap.style.display='none';return}
+  try{
+    wrap.style.display='grid';
+    const buckets=[0,0,0,0,0],labels=['< 2.0','2.0–2.9','3.0–3.9','4.0–4.9','5.0'];
+    DATA.forEach(x=>{const s=x.weightedScore;buckets[s>=5?4:s>=4?3:s>=3?2:s>=2?1:0]++});
+    const colors=['#D95554','#E8A843','#3A9D5A','#0F766E','#0F172A'];
+    if(distC)distC.destroy();
+    distC=new Chart(document.getElementById('distChart'),{type:'bar',
+      data:{labels,datasets:[{data:buckets,backgroundColor:colors,borderRadius:{topLeft:6,topRight:0,bottomLeft:0,bottomRight:6},borderSkipped:false}]},
+      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+    const cats={};DATA.forEach(x=>{const c=x.category||'Other';cats[c]=(cats[c]||0)+1});
+    if(catC)catC.destroy();
+    catC=new Chart(document.getElementById('catChart'),{type:'doughnut',
+      data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),
+        backgroundColor:['#0F172A','#2563EB','#0F766E','#A783FF','#E8A843','#5F646A','#7ED6F2']}]},
+      options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}});
+  }catch(e){wrap.style.display='none'}  // never let a chart error break the page
+}
+
+// ---- API usage / cost ----
+async function loadUsage(){
+  const el=document.getElementById('usageOut');
+  el.className='wsum';el.textContent='Loading…';
+  try{
+    const r=await fetch('/api/usage');const j=await r.json();
+    if(!j.success){el.textContent='Failed';return}
+    if(!j.totalCalls){el.textContent='No API calls yet this session';return}
+    const parts=Object.entries(j.models).map(([m,v])=>
+      `${m.replace('claude-','').replace('-4-6','')}: ${v.calls} calls`);
+    el.className='wsum ok';
+    el.textContent=`${j.totalCalls} calls · ~$${j.estimatedCostUsd} · ${parts.join(', ')}`;
+  }catch(e){el.className='wsum err';el.textContent='Failed: '+e.message}
+}
+async function resetUsage(){
+  await fetch('/api/usage',{method:'POST'});
+  loadUsage();
+}
+
+// ---- council mode ----
+async function loadMode(){
+  try{
+    const r=await fetch('/api/config');const j=await r.json();
+    if(j.success&&j.councilMode)document.getElementById('councilMode').value=j.councilMode;
+  }catch(e){}
+}
+async function saveMode(){
+  const mode=document.getElementById('councilMode').value;
+  const st=document.getElementById('modeStatus');
+  st.className='wsum';st.textContent='Saving…';
+  try{
+    const r=await fetch('/api/config',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({councilMode:mode})});
+    const j=await r.json();
+    if(!j.success){st.className='wsum err';st.textContent=j.error||'Failed';return}
+    st.className='wsum ok';
+    st.textContent=mode==='full'?'Full council active':'Budget mode active';
+  }catch(e){st.className='wsum err';st.textContent='Failed: '+e.message}
+}
+
+// ---- weight editor ----
+const DEFAULT_W={strategicAlignment:25,businessImpact:25,feasibility:20,timeToValue:15,audienceReach:15};
+async function buildWeightRows(){
+  let cur=DEFAULT_W;
+  try{const r=await fetch('/api/weights');const j=await r.json();
+    if(j.success&&j.weights){cur={};KPIS.forEach(([k])=>{cur[k]=Math.round((j.weights[k]||0)*100);ACTIVE_W[k]=j.weights[k]})}}catch(e){}
+  document.getElementById('weightRows').innerHTML=KPIS.map(([k,label])=>
+    `<div class="wrow"><label>${label}</label>
+      <input type="number" id="w_${k}" min="0" max="100" value="${cur[k]}" oninput="sumWeights()"><span class="pct">%</span></div>`).join('');
+  sumWeights();
+}
+function sumWeights(){
+  let t=0;KPIS.forEach(([k])=>t+=(+document.getElementById('w_'+k).value||0));
+  const el=document.getElementById('weightSum');
+  el.textContent='Total: '+t+'%';el.className='wsum '+(t===100?'ok':'bad');
+}
+async function saveWeights(){
+  let t=0,w={};KPIS.forEach(([k])=>{const v=+document.getElementById('w_'+k).value||0;w[k]=v;t+=v});
+  if(t!==100){alert('Weights must total exactly 100%. Currently '+t+'%.');return}
+  const r=await fetch('/api/weights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(w)});
+  const j=await r.json();
+  if(j.success){
+    if(j.weights)KPIS.forEach(([k])=>ACTIVE_W[k]=j.weights[k]);
+    await loadHistory();   // registry re-ranked server-side at zero AI cost
+    alert('Weights saved. All '+(j.rescored||0)+' saved scores were re-ranked instantly (no AI cost).');
+  }
+  else{alert('Could not save weights: '+(j.error||'unknown'))}
+}
+async function resetWeights(){
+  KPIS.forEach(([k])=>document.getElementById('w_'+k).value=DEFAULT_W[k]);sumWeights();
+  await fetch('/api/weights',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(DEFAULT_W)})
+}
+
+async function rescoreAll(){
+  if(!DATA.length){alert('No ideas in the registry yet.');return}
+  if(!confirm('Rescore the KPI numbers for all '+DATA.length+' saved ideas under the current rubric? Board analysis and market research are left untouched.'))return;
+  const btn=document.getElementById('rescoreAllBtn'),st=document.getElementById('rescoreAllStatus');
+  btn.disabled=true;btn.textContent='Rescoring…';st.textContent='';
+  try{
+    const r=await fetch('/api/rescore-all',{method:'POST'});
+    const j=await r.json();
+    if(!j.success){alert('Rescore failed: '+(j.error||'unknown'));btn.disabled=false;btn.textContent='Rescore all ideas';return}
+    await loadHistory();
+    st.className='wsum ok';
+    st.textContent=j.rescored.length+' rescored'+(j.errors.length?', '+j.errors.length+' failed':'');
+  }catch(e){alert('Rescore error: '+e.message)}
+  btn.disabled=false;btn.textContent='Rescore all ideas';
+}
+
+// ---- re-score single idea ----
+async function rescore(id){
+  const btn=document.getElementById('rescoreBtn');
+  if(btn){btn.disabled=true;btn.textContent='Re-scoring…'}
+  try{
+    const r=await fetch('/api/rescore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    const j=await r.json();
+    if(!j.success){alert('Re-score failed: '+(j.error||'unknown'));if(btn){btn.disabled=false;btn.textContent='Re-score this idea'}return}
+    await loadHistory();
+    const idx=DATA.findIndex(x=>x.id===id);
+    if(idx>=0)openDrawer(idx);   // reopen with fresh numbers
+  }catch(e){alert('Re-score error: '+e.message);if(btn){btn.disabled=false;btn.textContent='Re-score this idea'}}
+}
+
+document.getElementById('foot').textContent='Meridian Digital | Network Services | '+new Date().toLocaleString('en-GB',{month:'long',year:'numeric'});
+buildWeightRows();
+loadMode();
+loadHistory();
+</script>
+</body>
+</html>
